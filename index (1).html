@@ -1,0 +1,404 @@
+empty <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFG Explorer - Grammar Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="page-grain" aria-hidden="true"></div>
+
+<div class="mesh-bg" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<div class="float-syms" aria-hidden="true">
+  <span class="fs" style="top:10%;left:6%;--d:0s;--s:1.2rem">S</span>
+  <span class="fs" style="top:20%;right:8%;--d:1s;--s:1rem">&rarr;</span>
+  <span class="fs" style="top:48%;left:3%;--d:2.2s;--s:1.4rem">&epsilon;</span>
+  <span class="fs" style="top:76%;right:4%;--d:1.4s;--s:1.1rem">T</span>
+  <span class="fs" style="top:86%;left:12%;--d:2.8s;--s:1.2rem">F</span>
+  <span class="fs" style="top:14%;left:88%;--d:2s;--s:1rem">E</span>
+</div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-ring-sm">
+        <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" stroke="url(#rg2)" stroke-width="2.5" fill="none"/>
+          <text x="18" y="23" text-anchor="middle" font-size="14" font-family="IBM Plex Mono" font-weight="600" fill="url(#rg2)">S</text>
+          <defs>
+            <linearGradient id="rg2" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#0f766e"/>
+              <stop offset="1" stop-color="#f97316"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <div class="sidebar-logo-text">CFG <span class="accent">Explorer</span></div>
+        <p class="sidebar-intro">A focused studio for grammar analysis, derivations, and animated parse trees.</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Sections">
+      <a class="snav-item active" href="#sec-input" data-section="input">
+        <span class="snav-icon">01</span>
+        <span class="snav-label">Grammar input</span>
+      </a>
+      <a class="snav-item" href="#sec-summary" data-section="summary">
+        <span class="snav-icon">02</span>
+        <span class="snav-label">Grammar summary</span>
+      </a>
+      <a class="snav-item" href="#sec-ambiguity" data-section="ambiguity">
+        <span class="snav-icon">03</span>
+        <span class="snav-label">Ambiguity</span>
+        <span class="snav-badge" id="ambBadge" style="display:none"></span>
+      </a>
+      <a class="snav-item" href="#sec-deriv" data-section="deriv">
+        <span class="snav-icon">04</span>
+        <span class="snav-label">Derivations</span>
+      </a>
+      <a class="snav-item" href="#sec-tree" data-section="tree">
+        <span class="snav-icon">05</span>
+        <span class="snav-label">Parse trees</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section-label">Quick examples</div>
+    <div class="sidebar-examples">
+      <button class="ex-chip chip-mint" data-example="simple">
+        <span class="chip-title">a^n b^n</span>
+        <span class="chip-note">classic balanced pair grammar</span>
+      </button>
+      <button class="ex-chip chip-pink" data-example="palindrome">
+        <span class="chip-title">Palindrome</span>
+        <span class="chip-note">mirrored expansion from the center</span>
+      </button>
+      <button class="ex-chip chip-sky" data-example="arithmetic">
+        <span class="chip-title">Arithmetic</span>
+        <span class="chip-note">operator precedence and grouping</span>
+      </button>
+      <button class="ex-chip chip-lav" data-example="balanced">
+        <span class="chip-title">Balanced braces</span>
+        <span class="chip-note">nested structure with epsilon exits</span>
+      </button>
+      <button class="ex-chip chip-peach" data-example="ambiguous">
+        <span class="chip-title">Ambiguous</span>
+        <span class="chip-note">compare multiple valid parses</span>
+      </button>
+      <button class="ex-chip chip-multitree" data-example="multitree">
+        <span class="chip-title">Multi-tree</span>
+        <span class="chip-note">watch two parse trees emerge</span>
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section-label">Playback</div>
+    <div class="sidebar-anim">
+      <div class="anim-btn-row">
+        <button class="anim-btn" id="playBtn" title="Play active derivation">Play</button>
+        <button class="anim-btn" id="pauseBtn" title="Pause active derivation">Pause</button>
+        <button class="anim-btn" id="replayBtn" title="Replay active derivation">Replay</button>
+      </div>
+      <label class="speed-label" for="speedControl">Animation speed</label>
+      <select id="speedControl" class="speed-sel">
+        <option value="900">Calm</option>
+        <option value="450" selected>Balanced</option>
+        <option value="150">Snappy</option>
+      </select>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section-label">Session stats</div>
+    <div class="sidebar-stats" id="sidebarStats">
+      <div class="stat-item"><span class="stat-val" id="statNT">-</span><span class="stat-lbl">Non-terminals</span></div>
+      <div class="stat-item"><span class="stat-val" id="statT">-</span><span class="stat-lbl">Terminals</span></div>
+      <div class="stat-item"><span class="stat-val" id="statSteps">-</span><span class="stat-lbl">Parse trees</span></div>
+      <div class="stat-item"><span class="stat-val" id="statAmb" style="color:var(--accent-warm)">-</span><span class="stat-lbl">Ambiguity</span></div>
+    </div>
+
+    <div class="sidebar-footer">
+      <p>Use the examples to learn quickly, then switch to your own grammar.</p>
+    </div>
+  </aside>
+
+  <div class="content-area">
+    <header class="site-header">
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">Menu</button>
+
+      <div class="topbar">
+        <div class="logo">
+          <div class="logo-ring">
+            <svg width="38" height="38" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="15" stroke="url(#rg)" stroke-width="2.5" fill="none"/>
+              <text x="18" y="23" text-anchor="middle" font-size="15" font-family="IBM Plex Mono" font-weight="600" fill="url(#rg)">S</text>
+              <defs>
+                <linearGradient id="rg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#0f766e"/>
+                  <stop offset="1" stop-color="#f97316"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="logo-text-wrap">
+            <span class="logo-kicker">Grammar Studio</span>
+            <div class="logo-title">Design, derive, and inspect with confidence.</div>
+          </div>
+        </div>
+
+        <div class="hdr-tags">
+          <span class="htag htag-teal">Stepwise derivations</span>
+          <span class="htag htag-sand">Ambiguity signals</span>
+          <span class="htag htag-sky">Animated tree canvas</span>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="hero-kicker">Context-free grammar visualizer</span>
+          <h1 class="hero-title">A cleaner way to explore how grammars generate strings.</h1>
+          <p class="hero-p">Paste a grammar, choose a derivation strategy, and follow the full story from productions to parse trees in a workspace designed for learning.</p>
+
+          <div class="hero-actions">
+            <a class="hero-link hero-link-primary" href="#sec-input">Start with a grammar</a>
+            <a class="hero-link hero-link-secondary" href="#sec-tree">Jump to tree canvas</a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric">
+              <span class="hero-metric-label">Supports</span>
+              <strong>leftmost, rightmost, and side-by-side comparison</strong>
+            </div>
+            <div class="hero-metric">
+              <span class="hero-metric-label">Best for</span>
+              <strong>formal languages, automata, and parsing practice</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-grid" aria-label="Workflow overview">
+          <article class="hero-card">
+            <span class="hero-card-step">01</span>
+            <h2>Compose the grammar</h2>
+            <p>Write productions in a familiar format, load an example, and keep the syntax guide visible while you edit.</p>
+          </article>
+          <article class="hero-card">
+            <span class="hero-card-step">02</span>
+            <h2>Read the derivation flow</h2>
+            <p>Switch between leftmost and rightmost views, pause playback, and inspect exactly which rule expands at each step.</p>
+          </article>
+          <article class="hero-card">
+            <span class="hero-card-step">03</span>
+            <h2>Inspect the parse tree</h2>
+            <p>Watch the tree grow from the root, compare alternative parses, and zoom into structure without losing context.</p>
+          </article>
+        </div>
+      </section>
+    </header>
+
+    <main class="main">
+      <section class="card card-input" id="sec-input">
+        <div class="card-stripe stripe-teal"></div>
+        <div class="card-topbar">
+          <div class="card-badge badge-teal"><span class="badge-num">01</span> Compose grammar</div>
+          <p class="card-subtitle">Set up the grammar, input string, and derivation mode before running the workspace.</p>
+        </div>
+
+        <div class="card-content">
+          <div class="input-layout">
+            <div class="input-main">
+              <div class="field">
+                <label class="lbl" for="grammarInput">
+                  <span class="lbl-pip pip-scroll"></span>
+                  Production rules
+                  <span class="lbl-note">One rule per line. Use &rarr;, -&gt;, or ::=.</span>
+                </label>
+                <div class="ta-wrap">
+                  <textarea id="grammarInput" rows="8" spellcheck="false" placeholder="S → a S b | ε&#10;E → E + T | T&#10;T → T * F | F&#10;F → ( E ) | id"></textarea>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label class="lbl" for="startSymbol"><span class="lbl-pip pip-star"></span>Start symbol</label>
+                  <input type="text" id="startSymbol" class="inp" value="S" maxlength="12" />
+                </div>
+                <div class="field">
+                  <label class="lbl" for="inputString">
+                    <span class="lbl-pip pip-type"></span>
+                    Input string
+                    <span class="lbl-note">Use ε for the empty string.</span>
+                  </label>
+                  <input type="text" id="inputString" class="inp" value="aabb" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="lbl"><span class="lbl-pip pip-gear"></span>Derivation mode</label>
+                <div class="seg">
+                  <button class="seg-btn active" data-type="leftmost"><span class="seg-arrow">LM</span> Leftmost</button>
+                  <button class="seg-btn" data-type="rightmost"><span class="seg-arrow">RM</span> Rightmost</button>
+                  <button class="seg-btn" data-type="both"><span class="seg-arrow">LM + RM</span> Compare both</button>
+                </div>
+              </div>
+
+              <div class="example-panel">
+                <div class="example-row">
+                  <span class="ex-lbl">Sample grammars</span>
+                  <span class="example-note">Choose a preset to populate the workspace instantly.</span>
+                </div>
+                <div class="example-grid">
+                  <button class="ex-chip chip-mint" data-example="simple">
+                    <span class="chip-title">a^n b^n</span>
+                    <span class="chip-note">balanced terminal growth</span>
+                  </button>
+                  <button class="ex-chip chip-pink" data-example="palindrome">
+                    <span class="chip-title">Palindrome</span>
+                    <span class="chip-note">mirror around the middle</span>
+                  </button>
+                  <button class="ex-chip chip-sky" data-example="arithmetic">
+                    <span class="chip-title">Arithmetic</span>
+                    <span class="chip-note">operator precedence example</span>
+                  </button>
+                  <button class="ex-chip chip-lav" data-example="balanced">
+                    <span class="chip-title">Balanced braces</span>
+                    <span class="chip-note">nested recursive blocks</span>
+                  </button>
+                  <button class="ex-chip chip-peach" data-example="ambiguous">
+                    <span class="chip-title">Ambiguous</span>
+                    <span class="chip-note">same string, multiple parses</span>
+                  </button>
+                  <button class="ex-chip chip-multitree" data-example="multitree">
+                    <span class="chip-title">Multi-tree</span>
+                    <span class="chip-note">compare two tree structures</span>
+                  </button>
+                </div>
+                <div id="exampleHint" class="example-hint hidden"></div>
+              </div>
+
+              <div class="runbar">
+                <button class="cta" id="btnDerive">
+                  <span class="cta-bg"></span>
+                  <svg class="cta-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><polygon points="3,1 15,8 3,15" fill="white"/></svg>
+                  <span>Derive and visualize</span>
+                </button>
+                <p class="runbar-note">Tip: press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> from anywhere in the page to run.</p>
+              </div>
+
+              <div id="errorBox" class="err-box hidden" role="alert"></div>
+            </div>
+
+            <aside class="guide-rail" aria-label="Guidance">
+              <article class="guide-card guide-card-primary">
+                <span class="guide-eyebrow">Quick syntax guide</span>
+                <h2>Write grammars the way you already do on paper.</h2>
+                <p>Uppercase symbols are treated as non-terminals, spacing inside the input string is ignored, and epsilon can be written as <code>ε</code> or <code>epsilon</code>.</p>
+              </article>
+              <article class="guide-card">
+                <span class="guide-eyebrow">Keyboard flow</span>
+                <p>Run the workspace with <code>Ctrl + Enter</code>, then use the playback controls to step through the active derivation panel.</p>
+              </article>
+              <article class="guide-card">
+                <span class="guide-eyebrow">What appears next</span>
+                <p>You will get a grammar summary, ambiguity analysis, derivation panels, and an animated parse-tree stage with replay and zoom tools.</p>
+              </article>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <div id="resultsWrap" class="results-wrap hidden">
+        <section class="card" id="sec-summary">
+          <div class="card-stripe stripe-sky"></div>
+          <div class="card-topbar">
+            <div class="card-badge badge-sky"><span class="badge-num">02</span> Grammar summary</div>
+            <p class="card-subtitle">See each production family and the full symbol legend at a glance.</p>
+          </div>
+          <div class="card-content">
+            <div id="grammarGrid" class="g-grid"></div>
+            <div id="symbolLegend" class="sym-legend"></div>
+          </div>
+        </section>
+
+        <section class="card" id="sec-ambiguity">
+          <div class="card-stripe stripe-warm"></div>
+          <div class="card-topbar">
+            <div class="card-badge badge-warm"><span class="badge-num">03</span> Ambiguity analysis</div>
+            <p class="card-subtitle">Check whether the chosen string admits one or multiple leftmost derivations.</p>
+          </div>
+          <div class="card-content">
+            <div id="ambiguityResult"></div>
+          </div>
+        </section>
+
+        <section class="card" id="sec-deriv">
+          <div class="card-stripe stripe-earth"></div>
+          <div class="card-topbar">
+            <div class="card-badge badge-earth"><span class="badge-num">04</span> Derivation panels</div>
+            <div class="deriv-global-controls">
+              <button class="ttool" id="prevStepBtn" title="Previous step">Prev</button>
+              <span class="step-counter" id="stepCounter">-</span>
+              <button class="ttool" id="nextStepBtn" title="Next step">Next</button>
+            </div>
+          </div>
+          <div class="card-content card-content-tight">
+            <div class="section-note">Select a panel, then use the global playback controls or step buttons to inspect it at your own pace.</div>
+            <div id="derivWrap"></div>
+          </div>
+        </section>
+
+        <section class="card" id="sec-tree">
+          <div class="card-stripe stripe-forest"></div>
+          <div class="card-topbar">
+            <div class="card-badge badge-forest"><span class="badge-num">05</span> Parse tree canvas</div>
+            <div class="tree-tools">
+              <button class="ttool" id="btnZoomIn" title="Zoom in">+</button>
+              <button class="ttool" id="btnZoomOut" title="Zoom out">-</button>
+              <button class="ttool" id="btnReset" title="Reset zoom">Reset</button>
+              <button class="ttool" id="btnReplayTree" title="Replay animation">Replay</button>
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="tree-header">
+              <div class="tree-legend-row">
+                <span class="tl-item tl-nt">Non-terminal</span>
+                <span class="tl-item tl-term">Terminal</span>
+                <span class="tl-item tl-eps">ε (empty)</span>
+              </div>
+              <p class="tree-caption">Replay to watch the tree grow level by level. Zoom controls affect the currently visible tree.</p>
+            </div>
+
+            <div class="tree-stage">
+              <div class="tree-tabs" id="treeTabs"></div>
+              <div id="treeContainer"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>CFG Explorer turns derivations and parse trees into a guided, readable workspace for study and experimentation.</p>
+    </footer>
+  </div>
+</div>
+
+<script src="cfg.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
